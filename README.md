@@ -42,6 +42,13 @@ If you want to show gravatar in link template,add email in the note blank when y
 
 ## Update logs
 
+### 6.0.2
+
+- add comment placeholder
+- exclude status in relate posts
+- style improvements
+- update translation
+
 ### 6.0.1
 
 - add microdata

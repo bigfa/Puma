@@ -477,8 +477,8 @@ $pumaSetting = new pumaSetting(
                     [
                         'type' => 'switch',
                         'name' => 'footer_sns',
-                        'label' => __('Footer SNS Icons', 'Puma'),
-                        'description' => __('Show sns icons in footer, if this setting is on, the footer menu won\',t be displayed.', 'Puma')
+                        'label' => __('SNS Icons', 'Puma'),
+                        'description' => __('Show sns icons in header.', 'Puma')
                     ],
                     [
                         'type' => 'input',

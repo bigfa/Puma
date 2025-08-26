@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: Puma 6.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/Puma\n"
 "POT-Creation-Date: 2025-08-24T12:04:08+00:00\n"
-"PO-Revision-Date: 2025-08-24 23:29+0800\n"
+"PO-Revision-Date: 2025-08-26 11:28+0800\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: zh_CN\n"
@@ -43,6 +43,22 @@ msgstr ""
 #: 404.php:5
 msgid "Can not find any content"
 msgstr "找不到任何内容"
+
+#: comments.php:27
+msgid "No comments yet."
+msgstr "还没有评论。"
+
+#: comments.php:10
+msgid "0 comments"
+msgstr "暂无评论"
+
+#: comments.php:11
+msgid "1 comment"
+msgstr "1 条评论"
+
+#: comments.php:12
+msgid "% comments"
+msgstr "% 条评论"
 
 #: functions.php:132
 msgid "Enter to search.."
@@ -139,11 +155,11 @@ msgstr "回复"
 
 #: inc/pack.php:38
 msgid "Prev"
-msgstr "上一个"
+msgstr "上一篇"
 
 #: inc/pack.php:42
 msgid "Next"
-msgstr "下一个"
+msgstr "下一篇"
 
 #: inc/pack.php:90
 msgid "Add a menu"
@@ -369,6 +385,18 @@ msgstr "文章导航"
 msgid "Enable post navigation"
 msgstr "启用文章导航"
 
+#: inc/setting.php:427
+msgid "Enable table of content"
+msgstr "启用目录"
+
+#: inc/setting.php:432
+msgid "Start heading"
+msgstr "起始标题"
+
+#: inc/setting.php:433
+msgid "Start heading,default h3"
+msgstr "起始标题，默认 h3"
+
 #: inc/setting.php:414
 msgid "Copy link"
 msgstr "复制链接"
@@ -384,6 +412,14 @@ msgstr "显示父级评论"
 #: inc/setting.php:427
 msgid "Enable show parent comment"
 msgstr "启用显示父级评论"
+
+#: inc/setting.php:438
+msgid "Post Author"
+msgstr "文章作者"
+
+#: inc/setting.php:439
+msgid "Show post author tip in comment"
+msgstr "在评论中显示文章作者提示"
 
 #: inc/setting.php:450
 msgid "Disable comment link"
@@ -409,13 +445,13 @@ msgstr "好友图标"
 msgid "Show icon when comment author url is in blogroll."
 msgstr "当评论作者 URL 在友情链接中时显示图标。"
 
-#: inc/setting.php:486
-msgid "Footer SNS Icons"
-msgstr "底部社交网络图标"
+#: inc/setting.php:480
+msgid "SNS Icons"
+msgstr "社交网络图标"
 
-#: inc/setting.php:487
-msgid "Show sns icons in footer, if this setting is on, the footer menu won't be displayed."
-msgstr "在底部显示社交网络图标，如果此设置开启，底部菜单将不再显示。"
+#: inc/setting.php:481
+msgid "Show sns icons in header."
+msgstr "在头部显示社交网络图标。"
 
 #: inc/setting.php:492
 msgid "Telegram"
@@ -520,6 +556,14 @@ msgstr "搜索结果：%s"
 #: single.php:35 single.php:36
 msgid "View all status posts"
 msgstr "查看所有状态帖子"
+
+#: single.php:61
+msgid "Copy link."
+msgstr "复制链接"
+
+#: single.php:67
+msgid "Previous"
+msgstr "上一篇"
 
 #: single.php:10 template-parts/content-status.php:5
 #: template-parts/content.php:7

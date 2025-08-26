@@ -75,11 +75,18 @@
         padding-left: 5px;
         font-size: 14px;
     }
-}
 
-.comment-reply-title {
-    color: var(--puma-text-light);
-    font-size: 18px;
+    &--empty {
+        padding: 50px 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--puma-text-gray);
+
+        svg {
+            margin-right: 6px;
+        }
+    }
 }
 
 .children {
@@ -111,7 +118,8 @@
 .comment-reply-title {
     display: flex;
     align-items: center;
-    font-size: 14px;
+    color: var(--puma-text-light);
+    font-size: 18px;
 
     small {
         margin-left: auto;

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-08-24T15:24:48+00:00\n"
+"POT-Creation-Date: 2025-08-26T03:27:49+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.11.0\n"
 "X-Domain: Puma\n"
@@ -43,89 +43,82 @@ msgstr ""
 msgid "Can not find any content"
 msgstr ""
 
+#: comments.php:10
+msgid "0 comments"
+msgstr ""
+
+#: comments.php:11
+msgid "1 comment"
+msgstr ""
+
+#: comments.php:12
+msgid "% comments"
+msgstr ""
+
+#: comments.php:27
+msgid "No comments yet."
+msgstr ""
+
 #: functions.php:132
 msgid "Enter to search.."
 msgstr ""
 
-#: inc/base.php:113
+#: inc/base.php:91
 msgid "Cover"
 msgstr ""
 
-#: inc/base.php:115
+#: inc/base.php:93
 msgid "Upload"
 msgstr ""
 
-#: inc/base.php:116
+#: inc/base.php:94
 msgid "Category cover url."
 msgstr ""
 
-#: inc/base.php:120
-#: inc/base.php:124
-msgid "Card Template"
-msgstr ""
-
-#: inc/base.php:126
-msgid "Use Card Template"
-msgstr ""
-
-#: inc/base.php:172
+#: inc/base.php:139
+#: inc/setting.php:426
 msgid "Table of content"
 msgstr ""
 
-#: inc/base.php:195
+#: inc/base.php:162
 msgid "author"
 msgstr ""
 
-#: inc/base.php:195
+#: inc/base.php:162
 msgid "published on"
 msgstr ""
 
-#: inc/base.php:232
-#: inc/base.php:234
-msgid "Homepage Top"
-msgstr ""
-
-#: inc/base.php:242
-#: inc/base.php:244
-msgid "Homepage Bottom"
-msgstr ""
-
-#: inc/base.php:252
-#: inc/base.php:254
-msgid "Single Pgae Bottom"
-msgstr ""
-
-#: inc/base.php:295
+#: inc/base.php:228
 #: inc/setting.php:47
 msgid "Setting saved success!"
 msgstr ""
 
-#: inc/base.php:296
+#: inc/base.php:229
 #: inc/setting.php:48
 msgid "Upload Image"
 msgstr ""
 
-#: inc/base.php:297
+#: inc/base.php:230
 msgid "Set Category Image"
 msgstr ""
 
-#: inc/base.php:340
+#: inc/base.php:273
 msgid "Comment submitted successfully!"
 msgstr ""
 
-#: inc/base.php:341
+#: inc/base.php:274
 msgid "Copy success."
 msgstr ""
 
-#: inc/base.php:342
+#: inc/base.php:275
 msgid "Loading..."
 msgstr ""
 
-#: inc/base.php:343
+#: inc/base.php:276
 msgid "Just now"
 msgstr ""
 
-#: inc/base.php:344
+#: inc/base.php:277
 msgid "You liked this post!"
 msgstr ""
 
@@ -158,6 +151,7 @@ msgid "Prev"
 msgstr ""
 
 #: inc/pack.php:42
+#: single.php:66
 msgid "Next"
 msgstr ""
 
@@ -396,139 +390,159 @@ msgstr ""
 msgid "Enable copy link"
 msgstr ""
 
-#: inc/setting.php:426
+#: inc/setting.php:420
 msgid "Show parent comment"
 msgstr ""
 
-#: inc/setting.php:427
+#: inc/setting.php:421
 msgid "Enable show parent comment"
 msgstr ""
 
-#: inc/setting.php:450
+#: inc/setting.php:427
+msgid "Enable table of content"
+msgstr ""
+
+#: inc/setting.php:432
+msgid "Start heading"
+msgstr ""
+
+#: inc/setting.php:433
+msgid "Start heading,default h3"
+msgstr ""
+
+#: inc/setting.php:438
+msgid "Post Author"
+msgstr ""
+
+#: inc/setting.php:439
+msgid "Show post author tip in comment"
+msgstr ""
+
+#: inc/setting.php:444
 msgid "Disable comment link"
 msgstr ""
 
-#: inc/setting.php:451
+#: inc/setting.php:445
 msgid "Disable comment author url"
 msgstr ""
 
-#: inc/setting.php:456
+#: inc/setting.php:450
 msgid "No reply text"
 msgstr ""
 
-#: inc/setting.php:457
+#: inc/setting.php:451
 msgid "Text display when no comment in current post."
 msgstr ""
 
-#: inc/setting.php:462
+#: inc/setting.php:456
 msgid "Friend icon"
 msgstr ""
 
-#: inc/setting.php:463
+#: inc/setting.php:457
 msgid "Show icon when comment author url is in blogroll."
 msgstr ""
 
+#: inc/setting.php:480
+msgid "SNS Icons"
+msgstr ""
+
+#: inc/setting.php:481
+msgid "Show sns icons in header."
+msgstr ""
+
 #: inc/setting.php:486
-msgid "Footer SNS Icons"
-msgstr ""
-
-#: inc/setting.php:487
-msgid "Show sns icons in footer, if this setting is on, the footer menu won',t be displayed."
-msgstr ""
-
-#: inc/setting.php:492
 msgid "Telegram"
 msgstr ""
 
-#: inc/setting.php:493
+#: inc/setting.php:487
 msgid "Telegram link"
 msgstr ""
 
-#: inc/setting.php:498
+#: inc/setting.php:492
 msgid "Email"
 msgstr ""
 
-#: inc/setting.php:499
+#: inc/setting.php:493
 msgid "Your email address"
 msgstr ""
 
-#: inc/setting.php:504
+#: inc/setting.php:498
 msgid "Instagram"
 msgstr ""
 
-#: inc/setting.php:505
+#: inc/setting.php:499
 msgid "Instagram link"
 msgstr ""
 
-#: inc/setting.php:510
+#: inc/setting.php:504
 msgid "Twitter"
 msgstr ""
 
-#: inc/setting.php:511
+#: inc/setting.php:505
 msgid "Twitter link"
 msgstr ""
 
-#: inc/setting.php:516
+#: inc/setting.php:510
 msgid "RSS"
 msgstr ""
 
-#: inc/setting.php:517
+#: inc/setting.php:511
 msgid "RSS link"
 msgstr ""
 
-#: inc/setting.php:522
+#: inc/setting.php:516
 msgid "Github"
 msgstr ""
 
-#: inc/setting.php:523
+#: inc/setting.php:517
 msgid "Github link"
 msgstr ""
 
-#: inc/setting.php:528
+#: inc/setting.php:522
 msgid "Discord"
 msgstr ""
 
-#: inc/setting.php:529
+#: inc/setting.php:523
 msgid "Discord link"
 msgstr ""
 
-#: inc/setting.php:534
+#: inc/setting.php:528
 msgid "Mastodon"
 msgstr ""
 
-#: inc/setting.php:535
+#: inc/setting.php:529
 msgid "Mastodon link"
 msgstr ""
 
-#: inc/setting.php:540
+#: inc/setting.php:534
 msgid "Custom"
 msgstr ""
 
-#: inc/setting.php:541
+#: inc/setting.php:535
 msgid "Custom sns link,use html."
 msgstr ""
 
-#: inc/setting.php:551
+#: inc/setting.php:545
 msgid "CSS"
 msgstr ""
 
-#: inc/setting.php:552
+#: inc/setting.php:546
 msgid "Custom CSS"
 msgstr ""
 
-#: inc/setting.php:557
+#: inc/setting.php:551
 msgid "Javascript"
 msgstr ""
 
-#: inc/setting.php:558
+#: inc/setting.php:552
 msgid "Custom Javascript"
 msgstr ""
 
-#: inc/setting.php:563
+#: inc/setting.php:557
 msgid "Copyright"
 msgstr ""
 
-#: inc/setting.php:564
+#: inc/setting.php:558
 msgid "Custom footer content"
 msgstr ""
 
@@ -541,6 +555,15 @@ msgstr ""
 msgid "View all status posts"
 msgstr ""
 
+#: single.php:61
+msgid "Copy link."
+msgstr ""
+
+#: single.php:67
+msgid "Previous"
+msgstr ""
+
+#: template-parts/content-status.php:13
 #: template-parts/content.php:18
 #: template-parts/content.php:25
 #: template-parts/content.php:28
@@ -557,10 +580,6 @@ msgstr ""
 
 #. Template Name of the theme
 msgid "Blogroll"
-msgstr ""
-
-#. Template Name of the theme
-msgid "Marker Pro"
 msgstr ""
 
 #. Template Name of the theme

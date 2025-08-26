@@ -58,13 +58,13 @@
                             <path d="M18.36 5.64c-1.95-1.96-5.11-1.96-7.07 0L9.88 7.05 8.46 5.64l1.42-1.42c2.73-2.73 7.16-2.73 9.9 0 2.73 2.74 2.73 7.17 0 9.9l-1.42 1.42-1.41-1.42 1.41-1.41c1.96-1.96 1.96-5.12 0-7.07zm-2.12 3.53l-7.07 7.07-1.41-1.41 7.07-7.07 1.41 1.41zm-12.02.71l1.42-1.42 1.41 1.42-1.41 1.41c-1.96 1.96-1.96 5.12 0 7.07 1.95 1.96 5.11 1.96 7.07 0l1.41-1.41 1.42 1.41-1.42 1.42c-2.73 2.73-7.16 2.73-9.9 0-2.73-2.74-2.73-7.17 0-9.9z"></path>
                         </g>
                     </svg>
-                    <span class="text"><?php _e('Copy link.', 'Farallon') ?></span> <span class="link"><?php the_permalink(); ?></span>
+                    <span class="text"><?php _e('Copy link.', 'Puma') ?></span> <span class="link"><?php the_permalink(); ?></span>
                 </div>
             <?php endif; ?>
             <?php if ($pumaSetting->get_setting('related'))  get_template_part('template-parts/single', 'related'); ?>
             <?php if ($pumaSetting->get_setting('post_navigation')) the_post_navigation(array(
-                'next_text' => '<span class="meta-nav">Next</span><span class="post-title">%title</span>',
-                'prev_text' => '<span class="meta-nav">Previous</span><span class="post-title">%title</span>',
+                'next_text' => '<span class="meta-nav">' . __('Next', 'Puma') . '</span><span class="post-title">%title</span>',
+                'prev_text' => '<span class="meta-nav">' . __('Previous', 'Puma') . '</span><span class="post-title">%title</span>',
             )); ?>
             <div class="pArticle--authorInfo">
                 <?php echo get_avatar(get_the_author_meta('email'), 64); ?>
