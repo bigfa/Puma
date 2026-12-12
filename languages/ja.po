@@ -2,7 +2,7 @@
 # This file is distributed under the GNU General Public License v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Puma 6.0.0\n"
+"Project-Id-Version: Puma 6.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/Puma\n"
 "POT-Creation-Date: 2025-08-24T15:24:48+00:00\n"
 "PO-Revision-Date: 2025-08-26 11:18+0800\n"
@@ -199,8 +199,8 @@ msgid "Feature Setting"
 msgstr "機能設定"
 
 #: inc/setting.php:213
-msgid "Singluar Setting"
-msgstr "単数設定"
+msgid "Singular Setting"
+msgstr "単一ページ設定"
 
 #: inc/setting.php:218
 msgid "SNS Setting"
@@ -562,3 +562,48 @@ msgstr "タグテンプレート"
 #. Template Name of the theme
 msgid "Categories"
 msgstr "カテゴリ"
+
+msgid "Primary Menu"
+msgstr "メインメニュー"
+
+msgid "Start heading level (2-6), default 3 (h3)"
+msgstr "開始見出しレベル (2-6)、デフォルトは 3 (h3)"
+
+msgid "Unauthorized."
+msgstr "権限がありません。"
+
+msgid "Invalid nonce."
+msgstr "セキュリティ検証に失敗しました。"
+
+msgid "Failed to save settings."
+msgstr "設定の保存に失敗しました。"
+
+msgid "Failed to submit comment. Please try again."
+msgstr "コメントの送信に失敗しました。もう一度お試しください。"
+
+msgid "Failed to copy link."
+msgstr "リンクのコピーに失敗しました。"
+
+msgid "You have already liked this post!"
+msgstr "この記事にはすでにいいねしています！"
+
+msgid "Comments navigation"
+msgstr "コメントナビゲーション"
+
+msgid "Friend of author."
+msgstr "著者の友人"
+
+msgid "Term not found."
+msgstr "タームが見つかりません。"
+
+msgid "Post not found."
+msgstr "投稿が見つかりません。"
+
+msgid "Sorry, you are not allowed to update themes for this site."
+msgstr "このサイトのテーマを更新する権限がありません。"
+
+msgid "Invalid theme version information."
+msgstr "テーマのバージョン情報が無効です。"
+
+msgid "Theme latest version is %1$s, current version is %2$s. Please back up your files before upgrading, as existing theme files will be replaced. <a class=\"thickbox\" href=\"%3$s\">Confirm Upgrade</a>"
+msgstr "テーマの最新バージョンは %1$s、現在のバージョンは %2$s です。アップグレード中に既存のファイルが置き換えられるため、すべてのファイルをバックアップしてください。<a class=\"thickbox\" href=\"%3$s\">アップグレードを確認</a>"

@@ -14,7 +14,7 @@ function settingCss() {
     return gulp
         .src('./scss/setting.scss')
         .pipe(plumber())
-        .pipe(sass({ outputStyle: 'compressed' }))
+        .pipe(sass({ outputStyle: 'compressed' }).on('error', sass.logError))
         .pipe(rename({ suffix: '.min' }))
         .pipe(postcss([autoprefixer(), cssnano()]))
         .pipe(gulp.dest('./build/css/'));
@@ -24,7 +24,7 @@ function css() {
     return gulp
         .src('./scss/app.scss')
         .pipe(plumber())
-        .pipe(sass({ outputStyle: 'compressed' }))
+        .pipe(sass({ outputStyle: 'compressed' }).on('error', sass.logError))
         .pipe(rename('app.css'))
         .pipe(postcss([autoprefixer(), cssnano()]))
         .pipe(rename({ suffix: '.min' }))
@@ -42,12 +42,13 @@ function fonts() {
 // Transpile, concatenate and minify scripts
 function typescripts() {
     return gulp
-        .src(['./ts/extensions/*', './ts/app.ts', './ts/modules/*'])
+        .src(['./ts/types.d.ts', './ts/extensions/*.ts', './ts/app.ts', './ts/modules/*.ts'])
         .pipe(
             ts({
                 noImplicitAny: true,
                 outFile: 'app.js',
                 target: 'es5',
+                lib: ['es2015', 'dom'],
             })
         )
         .pipe(uglify())
@@ -57,13 +58,14 @@ function typescripts() {
 
 function setting() {
     return gulp
-        .src(['./ts/setting.ts'])
+        .src(['./ts/types.d.ts', './ts/setting.ts'])
         .pipe(plumber())
         .pipe(
             ts({
                 noImplicitAny: true,
                 outFile: 'setting.js',
                 target: 'es5',
+                lib: ['es2015', 'dom'],
             })
         )
         .pipe(uglify())
@@ -73,19 +75,24 @@ function setting() {
 
 // Watch files
 function watchFiles() {
-    gulp.watch(['./ts/ts.js'], gulp.series(typescripts));
-    gulp.watch(['./scss/app.scss', './scss/modules/*', './scss/templates/*'], gulp.series(css));
+    gulp.watch(['./ts/**/*.ts', '!./ts/setting.ts'], gulp.series(typescripts));
+    gulp.watch(
+        ['./scss/app.scss', './scss/modules/*', './scss/templates/*', './scss/utilities/*'],
+        gulp.series(css)
+    );
     gulp.watch(['./scss/setting.scss'], gulp.series(settingCss));
-    gulp.watch(['./js/setting.ts'], gulp.series(setting));
+    gulp.watch(['./ts/types.d.ts', './ts/setting.ts'], gulp.series(setting));
 }
 
-// define complex tasks
+// Define complex tasks
 const js = gulp.series(typescripts);
+const build = gulp.parallel(css, js, images, settingCss, setting, fonts);
 const watch = gulp.parallel(watchFiles);
-const build = gulp.parallel(watch, gulp.parallel(css, js, images, settingCss, setting, fonts));
+const dev = gulp.series(build, watch);
 
 exports.css = css;
 exports.js = js;
 exports.build = build;
 exports.watch = watch;
+exports.dev = dev;
 exports.default = build;

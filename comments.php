@@ -1,9 +1,9 @@
 <?php
-if (post_password_required())
+if (post_password_required()) {
     return;
+}
 ?>
 <div id="comments" class="pComment--area">
-    <meta content="UserComments:<?php echo number_format_i18n(get_comments_number()); ?>" itemprop="interactionCount">
     <?php
     // Build a localized comments title with proper plural handling.
     $puma_comments_title = get_comments_number_text(
@@ -24,10 +24,10 @@ if (post_password_required())
             ));
             ?>
         <?php else : ?>
-            <li class="pComment--empty"><?php _e('No comments yet.', 'Puma'); ?></li>
+            <li class="pComment--empty"><?php esc_html_e('No comments yet.', 'Puma'); ?></li>
         <?php endif; ?>
     </ol>
-    <nav class="comment-navigation" data-fuck="<?php the_ID(); ?>">
+    <nav class="comment-navigation" aria-label="<?php esc_attr_e('Comments navigation', 'Puma'); ?>">
         <?php paginate_comments_links(array('prev_next' => false)); ?>
     </nav>
     <?php if (comments_open()) : ?>

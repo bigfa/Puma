@@ -2,49 +2,61 @@ class pumaBase {
     is_single: boolean = false;
     post_id: number = 0;
     is_archive: boolean = false;
-    darkmode: any = false;
-    VERSION: string;
+    darkmode: boolean = false;
+    VERSION: string = '';
 
     constructor() {
-        //@ts-ignore
-        this.is_single = obvInit.is_single;
-        //@ts-ignore
-        this.post_id = obvInit.post_id;
-        //@ts-ignore
-        this.is_archive = obvInit.is_archive;
-        //@ts-ignore
-        this.darkmode = obvInit.darkmode;
-        //@ts-ignore
-        this.VERSION = obvInit.version;
+        this.is_single = !!obvInit.is_single;
+        this.post_id = Number(obvInit.post_id) || 0;
+        this.is_archive = !!obvInit.is_archive;
+        this.darkmode = !!obvInit.darkmode;
+        this.VERSION = obvInit.version || '';
     }
 
-    getCookie(t: any) {
-        if (0 < document.cookie.length) {
-            var e = document.cookie.indexOf(t + '=');
-            if (-1 != e) {
-                e = e + t.length + 1;
-                var n = document.cookie.indexOf(';', e);
-                return -1 == n && (n = document.cookie.length), document.cookie.substring(e, n);
+    getCookie(name: string): string {
+        if (!document.cookie) {
+            return '';
+        }
+        const prefix = encodeURIComponent(name) + '=';
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const item = cookies[i].trim();
+            if (item.indexOf(prefix) === 0) {
+                return decodeURIComponent(item.substring(prefix.length));
             }
         }
         return '';
     }
 
-    setCookie(t: any, e: any, n: any) {
-        var o = new Date();
-        o.setTime(o.getTime() + 24 * n * 60 * 60 * 1e3);
-        var i = 'expires=' + o.toUTCString();
-        document.cookie = t + '=' + e + ';' + i + ';path=/';
+    setCookie(name: string, value: string, days: number): void {
+        const date = new Date();
+        date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
+        const expires = 'expires=' + date.toUTCString();
+        document.cookie =
+            encodeURIComponent(name) +
+            '=' +
+            encodeURIComponent(value) +
+            ';' +
+            expires +
+            ';path=/;SameSite=Lax';
     }
 
-    showNotice(message: any, type: any = 'success') {
-        const html = `<div class="notice--wrapper">${message}</div>`;
+    showNotice(message: string, type: string = 'success'): void {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'notice--wrapper';
+        if (type) {
+            wrapper.classList.add('is-' + type);
+        }
+        wrapper.setAttribute('role', 'status');
+        wrapper.textContent = String(message || '');
 
-        document.querySelector('body')!.insertAdjacentHTML('beforeend', html);
-        document.querySelector('.notice--wrapper')!.classList.add('is-active');
+        document.body.appendChild(wrapper);
+        wrapper.classList.add('is-active');
 
-        setTimeout(() => {
-            document.querySelector('.notice--wrapper')!.remove();
+        window.setTimeout(() => {
+            if (wrapper.parentNode) {
+                wrapper.parentNode.removeChild(wrapper);
+            }
         }, 3000);
     }
 }

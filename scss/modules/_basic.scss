@@ -59,7 +59,7 @@ textarea {
     outline: none;
     -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
     font-size: 16px;
-    color: rgba(0, 0, 0, 0.86);
+    color: var(--puma-text-color);
 }
 
 button::-moz-focus-inner,
@@ -80,7 +80,7 @@ figcaption {
 
 input[disabled] {
     cursor: default;
-    color: rgba(0, 0, 0, 0.8);
+    color: var(--puma-text-gray);
     background-color: var(--puma-border-color-light);
 }
 

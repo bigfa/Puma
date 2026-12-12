@@ -1,249 +1,361 @@
 <?php
+
 class pumaBase
 {
-
     public function __construct()
     {
         global $pumaSetting;
+
+        add_action('after_setup_theme', array($this, 'setup_theme'));
         add_action('wp_enqueue_scripts', array($this, 'enqueue_styles'));
         add_action('wp_enqueue_scripts', array($this, 'enqueue_scripts'));
         add_filter('excerpt_length', array($this, 'excerpt_length'));
         add_filter('excerpt_more', array($this, 'excerpt_more'));
-        add_filter("the_excerpt", array($this, 'custom_excerpt_length'), 999);
+        add_filter('the_excerpt', array($this, 'custom_excerpt_length'), 999);
+        add_filter('pre_option_link_manager_enabled', '__return_true');
+        add_action('wp_head', array($this, 'head_output'), 11);
+        add_action('edit_category_form_fields', array($this, 'add_category_cover_form_item'));
+        add_action('edited_terms', array($this, 'update_my_category_fields'));
+        add_action('admin_enqueue_scripts', array($this, 'admin_enqueue_scripts'));
+
+        if ($pumaSetting->get_setting('toc')) {
+            add_filter('the_content', array($this, 'puma_toc'));
+        }
+        if ($pumaSetting->get_setting('gravatar_proxy')) {
+            add_filter('get_avatar_url', array($this, 'gravatar_proxy'), 10, 3);
+        }
+        if ($pumaSetting->get_setting('exclude_status')) {
+            add_action('pre_get_posts', array($this, 'exclude_post_format'));
+        }
+        if ($pumaSetting->get_setting('image_zoom')) {
+            add_filter('the_content', array($this, 'image_zoom'));
+        }
+        if ($pumaSetting->get_setting('rss_tag')) {
+            add_action('rss2_head', array($this, 'add_rss_tag'));
+        }
+    }
+
+    public function setup_theme()
+    {
+        load_theme_textdomain('Puma', get_template_directory() . '/languages');
         add_theme_support('html5', array(
             'search-form',
             'comment-form',
             'comment-list',
             'gallery',
-            'caption'
+            'caption',
         ));
         add_theme_support('title-tag');
-        register_nav_menu('puma', __('Primary Menu', 'puma'));
         add_theme_support('post-formats', array('status'));
-        add_filter('pre_option_link_manager_enabled', '__return_true');
-        add_action('wp_head', array($this, 'head_output'), 11);
-        add_action('edit_category_form_fields', array($this, 'add_category_cover_form_item'));
-        add_action('edited_terms', array($this, 'update_my_category_fields'));
         add_theme_support('post-thumbnails');
-        if ($pumaSetting->get_setting('toc'))
-            add_filter('the_content', array($this, 'puma_toc'));
-        if ($pumaSetting->get_setting('gravatar_proxy'))
-            add_filter('get_avatar_url', array($this, 'gravatar_proxy'), 10, 3);
-
-        add_action('admin_enqueue_scripts', array($this, 'admin_enquenue_scripts'));
-
-        if ($pumaSetting->get_setting('exclude_status'))
-            add_filter('pre_get_posts', array($this, 'exclude_post_format'));
-        if ($pumaSetting->get_setting('image_zoom'))
-            add_filter('the_content', array($this, 'image_zoom'));
-
-        if ($pumaSetting->get_setting('rss_tag'))
-            add_action('rss2_head', array($this, 'add_rss_tag'));
+        register_nav_menu('puma', __('Primary Menu', 'Puma'));
     }
 
-    function add_rss_tag()
+    public function add_rss_tag()
     {
         global $pumaSetting;
         echo $pumaSetting->get_setting('rss_tag');
     }
 
-
-    function image_zoom($content)
+    public function image_zoom($content)
     {
-        $pattern = "/<a(.*?)href=('|\")([^>]*).(bmp|gif|jpeg|jpg|png)('|\")(.*?)>(.*?)<\/a>/i";
+        $pattern     = "/<a(.*?)href=('|\")([^>]*)\.(bmp|gif|jpeg|jpg|png|webp)('|\")(.*?)>(.*?)<\/a>/i";
         $replacement = '<a$1href=$2$3.$4$5 data-action="imageZoomIn" $6>$7</a>';
-        $content = preg_replace($pattern, $replacement, $content);
-        return $content;
+        return preg_replace($pattern, $replacement, $content);
     }
 
-    function exclude_post_format($query)
+    public function exclude_post_format($query)
     {
         if ($query->is_home() && $query->is_main_query()) {
-            $query->set('tax_query', array(
-                array(
-                    'taxonomy' => 'post_format',
-                    'field' => 'slug',
-                    'terms' => array('post-format-status'),
-                    'operator' => 'NOT IN'
-                )
-            ));
+            $tax_query = $query->get('tax_query');
+            if (!is_array($tax_query)) {
+                $tax_query = array();
+            }
+            $tax_query[] = array(
+                'taxonomy' => 'post_format',
+                'field'    => 'slug',
+                'terms'    => array('post-format-status'),
+                'operator' => 'NOT IN',
+            );
+            $query->set('tax_query', $tax_query);
         }
     }
 
-    function update_my_category_fields($term_id)
+    public function update_my_category_fields($term_id)
     {
-        if (isset($_POST['taxonomy']) && $_POST['taxonomy'] == 'category') :
-            if ($_POST['_category_cover']) {
-                update_term_meta($term_id, '_thumb', $_POST['_category_cover']);
-            } else {
-                delete_term_meta($term_id, '_thumb');
-            }
+        if (!isset($_POST['taxonomy']) || $_POST['taxonomy'] !== 'category') {
+            return;
+        }
+        if (!isset($_POST['_category_cover'])) {
+            return;
+        }
+        if (!current_user_can('manage_categories')) {
+            return;
+        }
+        $nonce = isset($_POST['puma_category_cover_nonce'])
+            ? sanitize_text_field(wp_unslash($_POST['puma_category_cover_nonce']))
+            : '';
+        if (!wp_verify_nonce($nonce, 'puma_category_cover_action')) {
+            return;
+        }
 
-        endif;
+        $cover = esc_url_raw(trim(wp_unslash($_POST['_category_cover'])));
+        if ($cover !== '') {
+            update_term_meta($term_id, '_thumb', $cover);
+        } else {
+            delete_term_meta($term_id, '_thumb');
+        }
     }
 
-    //Adds the custom title box to the category editor
-    function add_category_cover_form_item($category)
+    /**
+     * Add the custom cover field to the category editor.
+     */
+    public function add_category_cover_form_item($category)
     {
-        $cover  = get_term_meta($category->term_id, '_thumb', true); ?>
+        $cover = (string) get_term_meta($category->term_id, '_thumb', true);
+        wp_nonce_field('puma_category_cover_action', 'puma_category_cover_nonce');
+?>
         <table class="form-table">
             <tr class="form-field">
-                <th scope="row" valign="top"><label for="_category_cover"><?php _e('Cover', 'Puma'); ?></label></th>
-                <td><input name="_category_cover" id="_category_cover" type="text" size="40" aria-required="false" value="<?php echo $cover; ?>" class="regular-text ltr" />
-                    <p class="description"><button id="upload-categoryCover" class="button"><?php _e('Upload', 'Puma'); ?></button></p>
-                    <p class="description"><?php _e('Category cover url.', 'Puma'); ?></p>
+                <th scope="row" valign="top"><label for="_category_cover"><?php esc_html_e('Cover', 'Puma'); ?></label></th>
+                <td>
+                    <input name="_category_cover" id="_category_cover" type="text" size="40" aria-required="false" value="<?php echo esc_attr($cover); ?>" class="regular-text ltr" />
+                    <p class="description"><button type="button" id="upload-categoryCover" class="button"><?php esc_html_e('Upload', 'Puma'); ?></button></p>
+                    <p class="description"><?php esc_html_e('Category cover url.', 'Puma'); ?></p>
                 </td>
             </tr>
         </table>
-<?php }
-
-    function gravatar_proxy($url, $id_or_email, $args)
-    {
-        global $pumaSetting;
-        $url = str_replace(array("www.gravatar.com", "cn.gravatar.com", "0.gravatar.com", "1.gravatar.com", "2.gravatar.com", "secure.gravatar.com"), $pumaSetting->get_setting('gravatar_proxy'), $url);
-        return $url;
+<?php
     }
 
-    function puma_toc($content)
+    public function gravatar_proxy($url, $id_or_email, $args)
     {
         global $pumaSetting;
-        $toc_start = $pumaSetting->get_setting('toc_start') ? $pumaSetting->get_setting('toc_start') : 3;
-        preg_match_all('/<h([' . $toc_start . '-6]).*?>(.*?)<\/h[' . $toc_start . '-6]>/i', $content, $matches, PREG_SET_ORDER);
-
-        if ($matches && is_singular()) {
-            $toc = '<ul>';
-            $previous_level = 3;
-            $count = 1;
-
-            foreach ($matches as $match) {
-                $level = $match[1];
-                $title = $match[2];
-                if ($level > $previous_level) {
-                    $toc .= '<ul>';
-                } elseif ($level < $previous_level) {
-                    $toc .= str_repeat('</ul></li>', $previous_level - $level);
-                } else {
-                    $toc .= '</li>';
-                }
-
-                $toc .= sprintf('<li><a href="#toc-%s">%s</a>', $count, $title);
-                $content = str_replace($match[0], sprintf('<h%s id="toc-%s">%s</h%s>', $level, $count, $title, $level), $content);
-
-                $previous_level = $level;
-                $count++;
-            }
-
-            $toc .= str_repeat('</li></ul>', $previous_level - 2);
-            $toc .= '</ul>';
-
-            $content = '<details class="pArticle--toc" open><summary>' . __('Table of content', 'Puma') . '</summary>' . $toc . '</details>' . $content;
+        $proxy = trim((string) $pumaSetting->get_setting('gravatar_proxy'));
+        $proxy = preg_replace('#^https?://#i', '', $proxy);
+        $proxy = rtrim($proxy, '/');
+        if ($proxy === '') {
+            return $url;
         }
 
-        return $content;
+        return str_replace(
+            array('www.gravatar.com', 'cn.gravatar.com', '0.gravatar.com', '1.gravatar.com', '2.gravatar.com', 'secure.gravatar.com', 'gravatar.com'),
+            $proxy,
+            $url
+        );
     }
 
-    function head_output()
+    public function puma_toc($content)
     {
+        if (!is_singular() || !in_the_loop() || !is_main_query()) {
+            return $content;
+        }
+
+        global $pumaSetting;
+        $raw_start = (string) $pumaSetting->get_setting('toc_start');
+        $toc_start = 3;
+        if (preg_match('/([2-6])/', $raw_start, $m)) {
+            $toc_start = (int) $m[1];
+        }
+
+        $pattern  = '/<h([' . $toc_start . '-6])([^>]*)>(.*?)<\/h\1>/is';
+        $headings = array();
+        $count    = 0;
+
+        $content = preg_replace_callback($pattern, function ($match) use (&$headings, &$count) {
+            $count++;
+            $level      = (int) $match[1];
+            $attrs      = $match[2];
+            $inner_html = $match[3];
+
+            if (preg_match('/\bid=[\'"]([^\'"]+)[\'"]/i', $attrs, $id_match)) {
+                $anchor_id = $id_match[1];
+                $heading   = $match[0];
+            } else {
+                $anchor_id = 'toc-' . $count;
+                $heading   = sprintf('<h%d%s id="%s">%s</h%d>', $level, $attrs, esc_attr($anchor_id), $inner_html, $level);
+            }
+
+            $headings[] = array(
+                'level' => $level,
+                'id'    => $anchor_id,
+                'title' => trim(wp_strip_all_tags($inner_html)),
+            );
+
+            return $heading;
+        }, $content);
+
+        if (empty($headings)) {
+            return $content;
+        }
+
+        $toc   = '<ul>';
+        $stack = array();
+
+        foreach ($headings as $item) {
+            $level = $item['level'];
+
+            if (empty($stack)) {
+                $stack[] = $level;
+            } elseif ($level > end($stack)) {
+                $toc .= '<ul>';
+                $stack[] = $level;
+            } else {
+                while (count($stack) > 1 && $level < end($stack)) {
+                    $toc .= '</li></ul>';
+                    array_pop($stack);
+                }
+                if ($level > end($stack)) {
+                    $toc .= '<ul>';
+                    $stack[] = $level;
+                } else {
+                    if (count($stack) === 1 && $level < $stack[0]) {
+                        $stack[0] = $level;
+                    }
+                    $toc .= '</li>';
+                }
+            }
+
+            $toc .= sprintf(
+                '<li><a href="#%s">%s</a>',
+                esc_attr($item['id']),
+                esc_html($item['title'])
+            );
+        }
+
+        while (!empty($stack)) {
+            $toc .= '</li></ul>';
+            array_pop($stack);
+        }
+
+        return '<details class="pArticle--toc" open><summary>' . esc_html__('Table of content', 'Puma') . '</summary>' . $toc . '</details>' . $content;
+    }
+
+    public function head_output()
+    {
+        if (!apply_filters('puma_enable_seo_meta', true)) {
+            return;
+        }
+
         global $wp, $post, $pumaSetting;
         $current_url = home_url(add_query_arg(array(), $wp->request));
 
-        //echo '<link type="image/vnd.microsoft.icon" href="/favicon.png" rel="shortcut icon">';
-
         $description = '';
-        $blog_name = get_bloginfo('name');
-        $ogmeta = '<meta property="og:title" content="' . wp_get_document_title() . '">';
-        $ogmeta .= '<meta property="og:url" content="' . $current_url . '">';
-        if (is_singular()) {
-            $ID = $post->ID;
-            $author = $post->post_author;
-            if (get_post_meta($ID, "_desription", true)) {
-                $description = get_post_meta($ID, "_desription", true);
-            } else {
-                $description = $post->post_title . '，' . __('author', 'Puma') . ':' . get_the_author_meta('nickname', $author) . '，' . __('published on', 'Puma') . get_the_date('Y-m-d');
+        $ogmeta      = '<meta property="og:title" content="' . esc_attr(wp_get_document_title()) . '">' . "\n";
+        $ogmeta     .= '<meta property="og:url" content="' . esc_url($current_url) . '">' . "\n";
+
+        if (is_singular() && $post instanceof WP_Post) {
+            $post_id    = $post->ID;
+            $author_id  = $post->post_author;
+            $custom_des = get_post_meta($post_id, '_description', true);
+            if ($custom_des === '') {
+                $custom_des = get_post_meta($post_id, '_desription', true);
             }
-            echo '<meta name="description" content="' . $description . '">';
-            $ogmeta .= '<meta property="og:image" content="' . puma_get_background_image($ID) . '">';
-            $ogmeta .= '<meta property="og:description" content="' . $description . '">';
-            $ogmeta .= '<meta property="og:type" content="article">';
-            $twitter_meta = '<meta name="twitter:card" content="summary_large_image">';
-            $twitter_meta .= '<meta name="twitter:image:src" content="' . puma_get_background_image($post->ID) . '">';
-            $twitter_meta .= '<meta name="twitter:site" content="@fatesinger">';
-            $twitter_meta .= '<meta name="twitter:title" content="' . $post->post_title . '">';
-            $twitter_meta .= '<meta name="twitter:description" content="' . $description . '">';
+            if ($custom_des !== '') {
+                $description = (string) $custom_des;
+            } else {
+                $description = wp_strip_all_tags($post->post_title) . '，' . __('author', 'Puma') . ':' . get_the_author_meta('nickname', $author_id) . '，' . __('published on', 'Puma') . get_the_date('Y-m-d', $post_id);
+            }
+            $description = mb_substr(trim($description), 0, 220, 'utf-8');
+            $image_url   = puma_get_background_image($post_id);
+
+            echo '<meta name="description" content="' . esc_attr($description) . '">' . "\n";
+            if (!empty($image_url)) {
+                $ogmeta .= '<meta property="og:image" content="' . esc_url($image_url) . '">' . "\n";
+            }
+            $ogmeta .= '<meta property="og:description" content="' . esc_attr($description) . '">' . "\n";
+            $ogmeta .= '<meta property="og:type" content="article">' . "\n";
+
+            $twitter_meta  = '<meta name="twitter:card" content="summary_large_image">' . "\n";
+            if (!empty($image_url)) {
+                $twitter_meta .= '<meta name="twitter:image:src" content="' . esc_url($image_url) . '">' . "\n";
+            }
+            $twitter_meta .= '<meta name="twitter:title" content="' . esc_attr(wp_strip_all_tags($post->post_title)) . '">' . "\n";
+            $twitter_meta .= '<meta name="twitter:description" content="' . esc_attr($description) . '">' . "\n";
             echo $twitter_meta;
         } else {
             if (is_home()) {
-                $description = $pumaSetting->get_setting('description');
+                $description = (string) $pumaSetting->get_setting('description');
             } elseif (is_category()) {
-                $description = single_cat_title('', false) . " - " . trim(strip_tags(category_description()));
+                $cat_desc    = trim(wp_strip_all_tags(category_description()));
+                $description = single_cat_title('', false) . ($cat_desc !== '' ? ' - ' . $cat_desc : '');
             } elseif (is_tag()) {
-                $description = trim(strip_tags(tag_description()));
+                $description = trim(wp_strip_all_tags(tag_description()));
             } else {
-                $description = $pumaSetting->get_setting('description');
+                $description = (string) $pumaSetting->get_setting('description');
             }
-            $description = mb_substr($description, 0, 220, 'utf-8');
-            if ($pumaSetting->get_setting('og_default_thumb')) {
-                $ogmeta .= '<meta property="og:image" content="' . $pumaSetting->get_setting('og_default_thumb') . '">';
+            $description = mb_substr(trim($description), 0, 220, 'utf-8');
+
+            $default_thumb = (string) $pumaSetting->get_setting('og_default_thumb');
+            if ($default_thumb !== '') {
+                $ogmeta .= '<meta property="og:image" content="' . esc_url($default_thumb) . '">' . "\n";
             }
-            if ($description) $ogmeta .= '<meta property="og:description" content="' . $description . '">';
-            $ogmeta .= '<meta property="og:type" content="website">';
-            if ($description) echo '<meta name="description" content="' . $description . '">';
+            if ($description !== '') {
+                $ogmeta .= '<meta property="og:description" content="' . esc_attr($description) . '">' . "\n";
+                echo '<meta name="description" content="' . esc_attr($description) . '">' . "\n";
+            }
+            $ogmeta .= '<meta property="og:type" content="website">' . "\n";
         }
+
         echo $ogmeta;
     }
 
-    function custom_excerpt_length($excerpt)
+    public function custom_excerpt_length($excerpt)
     {
         if (has_excerpt()) {
-            $excerpt = wp_trim_words(get_the_excerpt(), apply_filters("excerpt_length", 80));
+            $excerpt = wpautop(wp_trim_words(wp_strip_all_tags($excerpt), apply_filters('excerpt_length', 80)));
         }
         return $excerpt;
     }
 
-    function excerpt_more($more)
+    public function excerpt_more($more)
     {
         return '...';
     }
 
-    function excerpt_length($length)
+    public function excerpt_length($length)
     {
         return 80;
     }
 
-    function admin_enquenue_scripts()
+    public function admin_enqueue_scripts($hook = '')
     {
-        // check if is category edit page and enquenue wp media
-        if (isset($_GET['taxonomy']) && $_GET['taxonomy'] == 'category') {
+        if (in_array($hook, array('term.php', 'edit-tags.php'), true) && isset($_GET['taxonomy']) && $_GET['taxonomy'] === 'category') {
             wp_enqueue_media();
-            wp_enqueue_script('puma-setting', get_template_directory_uri() . '/build/js/setting.min.js', ['jquery'], PUMA_VERSION, true);
+            wp_enqueue_script('puma-setting', get_template_directory_uri() . '/build/js/setting.min.js', array('jquery'), PUMA_VERSION, true);
             wp_localize_script(
                 'puma-setting',
                 'obvInit',
-                [
-                    'is_single' => is_singular(),
-                    'post_id' => get_the_ID(),
-                    'restfulBase' => esc_url_raw(rest_url()),
-                    'nonce' => wp_create_nonce('wp_rest'),
-                    'ajaxurl' => admin_url('admin-ajax.php'),
+                array(
+                    'is_single'       => is_singular(),
+                    'post_id'         => get_the_ID(),
+                    'restfulBase'     => esc_url_raw(rest_url()),
+                    'nonce'           => wp_create_nonce('wp_rest'),
+                    'settingNonce'    => wp_create_nonce('puma_setting_nonce'),
+                    'ajaxurl'         => admin_url('admin-ajax.php'),
                     'success_message' => __('Setting saved success!', 'Puma'),
-                    'upload_title' => __('Upload Image', 'Puma'),
-                    'upload_button' => __('Set Category Image', 'Puma'),
-                ]
+                    'error_message'   => __('Failed to save settings.', 'Puma'),
+                    'upload_title'    => __('Upload Image', 'Puma'),
+                    'upload_button'   => __('Set Category Image', 'Puma'),
+                )
             );
         }
     }
 
-    function enqueue_styles()
+    public function enqueue_styles()
     {
         global $pumaSetting;
         wp_dequeue_style('global-styles');
         wp_enqueue_style('puma-style', get_template_directory_uri() . '/build/css/app.min.css', array(), PUMA_VERSION, 'all');
-        if ($pumaSetting->get_setting('css')) {
-            wp_add_inline_style('puma-style', $pumaSetting->get_setting('css'));
+
+        $custom_css = $pumaSetting->get_setting('css');
+        if ($custom_css) {
+            wp_add_inline_style('puma-style', $custom_css);
         }
 
-        if ($pumaSetting->get_setting('banner')) {
-            wp_add_inline_style('puma-style', '.site-header{background-image:url(' . $pumaSetting->get_setting('banner') . ');}');
+        $banner = $pumaSetting->get_setting('banner');
+        if ($banner) {
+            wp_add_inline_style('puma-style', '.pHeader{background-image:url(' . esc_url($banner) . ');}');
         }
 
         if ($pumaSetting->get_setting('disable_block_css')) {
@@ -253,35 +365,42 @@ class pumaBase
         }
     }
 
-    function enqueue_scripts()
+    public function enqueue_scripts()
     {
         global $pumaSetting;
-        wp_enqueue_script('puma-script', get_template_directory_uri() . '/build/js/app.min.js', [], PUMA_VERSION, true);
+        wp_enqueue_script('puma-script', get_template_directory_uri() . '/build/js/app.min.js', array(), PUMA_VERSION, true);
         wp_localize_script(
             'puma-script',
             'obvInit',
-            [
-                'is_single' => is_singular(),
-                'post_id' => get_the_ID(),
-                'restfulBase' => esc_url_raw(rest_url()),
-                'nonce' => wp_create_nonce('wp_rest'),
-                'darkmode' => !!$pumaSetting->get_setting('darkmode'),
-                'version' => PUMA_VERSION,
-                'is_archive' => is_archive(),
-                'archive_id' => get_queried_object_id(),
-                'hide_home_cover' => !!$pumaSetting->get_setting('hide_home_cover'),
+            array(
+                'is_single'                   => is_singular(),
+                'post_id'                     => (int) get_the_ID(),
+                'restfulBase'                 => esc_url_raw(rest_url()),
+                'nonce'                       => wp_create_nonce('wp_rest'),
+                'darkmode'                    => (bool) $pumaSetting->get_setting('darkmode'),
+                'version'                     => PUMA_VERSION,
+                'is_archive'                  => is_archive(),
+                'archive_id'                  => (int) get_queried_object_id(),
+                'hide_home_cover'             => (bool) $pumaSetting->get_setting('hide_home_cover'),
                 'comment_submit_success_text' => __('Comment submitted successfully!', 'Puma'),
-                'copy_success_text' => __('Copy success.', 'Puma'),
-                'loading_text' => __('Loading...', 'Puma'),
-                'now_text' => __('Just now', 'Puma'),
-                'like_success_message' => __('You liked this post!', 'Puma'),
-            ]
+                'comment_error_text'          => __('Failed to submit comment. Please try again.', 'Puma'),
+                'copy_success_text'           => __('Copy success.', 'Puma'),
+                'copy_failed_text'            => __('Failed to copy link.', 'Puma'),
+                'loading_text'                => __('Loading...', 'Puma'),
+                'now_text'                    => __('Just now', 'Puma'),
+                'like_success_message'        => __('You liked this post!', 'Puma'),
+                'already_liked_message'       => __('You have already liked this post!', 'Puma'),
+            )
         );
-        if ($pumaSetting->get_setting('javascript')) {
-            wp_add_inline_script('puma-script', $pumaSetting->get_setting('javascript'));
+        $custom_js = $pumaSetting->get_setting('javascript');
+        if ($custom_js) {
+            wp_add_inline_script('puma-script', $custom_js);
         }
-        if (is_singular()) wp_enqueue_script("comment-reply");
+        if (is_singular() && comments_open() && get_option('thread_comments')) {
+            wp_enqueue_script('comment-reply');
+        }
     }
 }
+
 global $pumaBase;
 $pumaBase = new pumaBase();

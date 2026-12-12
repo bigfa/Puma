@@ -9,27 +9,36 @@ get_header(); ?>
     <section class="pArticle">
         <?php while (have_posts()) : the_post(); ?>
             <header class="pArticle--header">
-                <h2 class="pArticle--title"><?php the_title(); ?></h2>
+                <h1 class="pArticle--title"><?php the_title(); ?></h1>
             </header>
             <div class="pCategory--list">
-                <?php $categories = get_terms([
-                    'taxonomy' => 'category',
+                <?php
+                $categories = get_terms(array(
+                    'taxonomy'   => 'category',
                     'hide_empty' => false,
-                    'order' => 'DESC',
-                ]);
-                foreach ($categories as $category) {
-                    $link = get_term_link($category, 'category')
+                    'order'      => 'DESC',
+                ));
+                if (!empty($categories) && !is_wp_error($categories)) {
+                    foreach ($categories as $category) {
+                        $link = get_term_link($category, 'category');
+                        if (is_wp_error($link)) {
+                            continue;
+                        }
+                        $thumb = (string) get_term_meta($category->term_id, '_thumb', true);
                 ?>
-                    <a class="pCategory--item" title="<?php echo $category->name; ?>" aria-label="<?php echo $category->name; ?>" href="<?php echo $link; ?>" data-count="<?php echo $category->count; ?>">
-                        <?php if (get_term_meta($category->term_id, '_thumb', true)) : ?>
-                            <img class="pCategory--image" alt="<?php echo $category->name; ?>" aria-label="<?php echo $category->name; ?>" src="<?php echo get_term_meta($category->term_id, '_thumb', true); ?>">
-                        <?php endif ?>
-                        <div class="pCategory--meta">
-                            <div class="pCategory--title"><?php echo $category->name; ?></div>
-                            <div class="pCategory--description"><?php echo $category->description; ?></div>
-                        </div>
-                    </a>
-                <?php } ?>
+                        <a class="pCategory--item" title="<?php echo esc_attr($category->name); ?>" aria-label="<?php echo esc_attr($category->name); ?>" href="<?php echo esc_url($link); ?>" data-count="<?php echo (int) $category->count; ?>">
+                            <?php if ($thumb !== '') : ?>
+                                <img class="pCategory--image" alt="<?php echo esc_attr($category->name); ?>" src="<?php echo esc_url($thumb); ?>">
+                            <?php endif; ?>
+                            <div class="pCategory--meta">
+                                <div class="pCategory--title"><?php echo esc_html($category->name); ?></div>
+                                <div class="pCategory--description"><?php echo esc_html($category->description); ?></div>
+                            </div>
+                        </a>
+                <?php
+                    }
+                }
+                ?>
             </div>
         <?php endwhile; ?>
     </section>

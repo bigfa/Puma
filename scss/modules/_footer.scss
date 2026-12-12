@@ -29,10 +29,14 @@
     flex-direction: column;
     box-shadow: 0 0 0 1px var(--puma-border-color);
 
+    button,
     span {
         width: 28px;
         height: 28px;
         cursor: pointer;
+        border: 0;
+        padding: 0;
+        background-color: transparent;
         border-radius: 8px;
         display: flex;
         align-items: center;
@@ -60,6 +64,8 @@
     right: 0px;
     bottom: 50px;
     cursor: pointer;
+    border: 0;
+    padding: 0;
     transform: translate3d(200px, 0, 0);
     transition: 0.5s;
     background-color: var(--puma-background-white);

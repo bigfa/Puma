@@ -1,74 +1,119 @@
 document.querySelectorAll('.leftpanel li').forEach((element, index) => {
-    element.addEventListener('click', (event) => {
-        document.querySelectorAll('.leftpanel li').forEach((element) => {
-            element.classList.remove('active');
+    element.addEventListener('click', () => {
+        document.querySelectorAll('.leftpanel li').forEach((item) => {
+            item.classList.remove('active');
         });
         element.classList.add('active');
-        document.querySelectorAll('.div-tab').forEach((element) => {
-            element.classList.add('hidden');
+        const tabs = document.querySelectorAll('.div-tab');
+        tabs.forEach((tab) => {
+            tab.classList.add('hidden');
         });
-        document.querySelectorAll('.div-tab')[index].classList.remove('hidden');
+        if (tabs[index]) {
+            tabs[index].classList.remove('hidden');
+        }
     });
 });
 
 document.querySelector('#upload-categoryCover')?.addEventListener('click', (event) => {
     event.preventDefault();
-    //@ts-ignore
     const image = wp
         .media({
-            //@ts-ignore
             title: obvInit.upload_title,
             multiple: false,
             button: {
-                //@ts-ignore
                 text: obvInit.upload_button,
             },
         })
         .open()
         .on('select', function () {
-            const uploaded_image = image.state().get('selection').first();
-            const image_url = uploaded_image.toJSON().url;
-            document.querySelector('#_category_cover')?.setAttribute('value', image_url);
+            const uploadedImage = image.state().get('selection').first();
+            const imageUrl = uploadedImage.toJSON().url;
+            const input = document.querySelector<HTMLInputElement>('#_category_cover');
+            if (input) {
+                input.value = imageUrl;
+                input.setAttribute('value', imageUrl);
+            }
         });
 });
 
+function showSettingNotice(message: string, isError: boolean = false): void {
+    const existing = document.getElementById('puma-settings_updated');
+    if (existing && existing.parentNode) {
+        existing.parentNode.removeChild(existing);
+    }
+
+    const wrapper = document.createElement('div');
+    wrapper.id = 'puma-settings_updated';
+    wrapper.className = isError
+        ? 'notice notice-error settings-error is-dismissible'
+        : 'notice notice-success settings-error is-dismissible';
+
+    const p = document.createElement('p');
+    const strong = document.createElement('strong');
+    strong.textContent = message;
+    p.appendChild(strong);
+    wrapper.appendChild(p);
+
+    const dismissBtn = document.createElement('button');
+    dismissBtn.type = 'button';
+    dismissBtn.className = 'notice-dismiss';
+    wrapper.appendChild(dismissBtn);
+
+    const pureWrap = document.querySelector('.pure-wrap');
+    if (pureWrap && pureWrap.parentNode) {
+        pureWrap.parentNode.insertBefore(wrapper, pureWrap);
+    }
+    window.scrollTo(0, 0);
+}
+
 document.querySelector('#pure-save')?.addEventListener('click', (event) => {
     event.preventDefault();
-    const form = document.querySelector('#pure-form') as HTMLFormElement;
-    // @ts-ignore
+    const form = document.querySelector<HTMLFormElement>('#pure-form');
+    if (!form) {
+        return;
+    }
+
     const formData = new FormData(form);
-    // @ts-ignore
-    const data = new URLSearchParams(formData);
+    const params = new URLSearchParams();
+    formData.forEach((value, key) => {
+        params.append(key, String(value));
+    });
+    params.append('action', 'puma_setting');
+    params.append('nonce', obvInit.settingNonce || '');
 
-    // const emailElement = document.querySelector('#pure-setting-email');
-    // const email = emailElement?.getAttribute('value');
-    // if (email && !isEmailValid(email)) {
-    //     return alert('Email is not valid');
-    // }
-
-    //@ts-ignore
     jQuery.ajax({
-        //@ts-ignore
         url: obvInit.ajaxurl,
-        data: data + '&action=puma_setting',
+        data: params.toString(),
         type: 'POST',
-        success: function () {
-            //@ts-ignore
-            const html = `<div id="puma-settings_updated" class="notice notice-success settings-error is-dismissible"><p><strong>${obvInit.success_message}</strong></p><button type="button" class="notice-dismiss"></button></div>`;
-            //@ts-ignore
-            jQuery('.pure-wrap').before(html);
-            window.scrollTo(0, 0);
+        success: function (response: any) {
+            if (response && response.code === 200) {
+                showSettingNotice(obvInit.success_message || 'Setting saved success!', false);
+            } else {
+                const msg =
+                    (response && response.message) ||
+                    obvInit.error_message ||
+                    'Failed to save settings.';
+                showSettingNotice(String(msg), true);
+            }
+        },
+        error: function (xhr: any) {
+            const msg =
+                (xhr && xhr.responseJSON && xhr.responseJSON.message) ||
+                obvInit.error_message ||
+                'Failed to save settings.';
+            showSettingNotice(String(msg), true);
         },
     });
 });
-+(function ($) {
+
+(function ($: any) {
     $(document).on('click', '#puma-settings_updated .notice-dismiss', function () {
         $('#puma-settings_updated').remove();
     });
-    let $switch = $('.pure-setting-switch');
-    $switch.click(function () {
-        var $this = $(this),
-            $input = $('#' + $this.attr('data-id'));
+    const $switch = $('.pure-setting-switch');
+    $switch.on('click', function (this: HTMLElement) {
+        const $this = $(this);
+        const $input = $('#' + $this.attr('data-id'));
 
         if (!$this.hasClass('active')) {
             $this.addClass('active');
@@ -78,7 +123,6 @@ document.querySelector('#pure-save')?.addEventListener('click', (event) => {
             $input.val(0);
         }
 
-        $input.change();
+        $input.trigger('change');
     });
-    //@ts-ignore
 })(jQuery);

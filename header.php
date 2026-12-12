@@ -3,44 +3,57 @@
 
 <head>
     <meta charset="<?php bloginfo('charset'); ?>" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0,minimal-ui,shrink-to-fit=no">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <?php wp_head(); ?>
-    <link rel="shortcut icon" href="<?php echo get_template_directory_uri(); ?>/build/images/favicon.png" type="image/vnd.microsoft.icon">
+    <?php if (!has_site_icon()) : ?>
+        <link rel="shortcut icon" href="<?php echo esc_url(get_template_directory_uri() . '/build/images/favicon.png'); ?>" type="image/vnd.microsoft.icon">
+    <?php endif; ?>
 </head>
 
 <body <?php body_class(); ?>>
+    <?php wp_body_open(); ?>
     <?php
     global $pumaSetting;
     if ($pumaSetting->get_setting('darkmode')) : ?>
         <script>
-            window.DEFAULT_THEME = "auto";
-            if (localStorage.getItem("theme") == null) {
-                localStorage.setItem("theme", window.DEFAULT_THEME);
-            }
-            if (localStorage.getItem("theme") == "dark") {
-                document.querySelector("body").classList.add("dark");
-            }
-            if (localStorage.getItem("theme") == "auto") {
-                document.querySelector("body").classList.add("auto");
-            }
+            (function () {
+                window.DEFAULT_THEME = "auto";
+                try {
+                    if (localStorage.getItem("theme") === null) {
+                        localStorage.setItem("theme", window.DEFAULT_THEME);
+                    }
+                    var theme = localStorage.getItem("theme");
+                    if (theme === "dark") {
+                        document.body.classList.add("dark");
+                    } else if (theme === "auto") {
+                        document.body.classList.add("auto");
+                    }
+                } catch (e) {
+                    document.body.classList.add("auto");
+                }
+            })();
         </script>
     <?php endif; ?>
     <div class="surface-content">
         <header class="pHeader">
             <div class="header-inner">
-                <h1 class="site-title">
-                    <a href="<?php echo home_url(); ?>" title="<?php bloginfo('name'); ?>">
-                        <?php if (!get_option('header_logo_image')) {
-                            bloginfo('name');
-                        } else {
-                            echo '<img src="' . get_option('header_logo_image') . '" alt="' . esc_attr(get_bloginfo('name')) . '">';
-                        } ?>
+                <?php
+                $site_title_tag = (is_front_page() || is_home()) ? 'h1' : 'p';
+                $header_logo    = get_option('header_logo_image');
+                ?>
+                <<?php echo $site_title_tag; ?> class="site-title">
+                    <a href="<?php echo esc_url(home_url('/')); ?>" title="<?php echo esc_attr(get_bloginfo('name')); ?>">
+                        <?php if (empty($header_logo)) : ?>
+                            <?php bloginfo('name'); ?>
+                        <?php else : ?>
+                            <img src="<?php echo esc_url($header_logo); ?>" alt="<?php echo esc_attr(get_bloginfo('name')); ?>">
+                        <?php endif; ?>
                     </a>
-                </h1>
-                <?php $description = get_bloginfo('description', 'display');
+                </<?php echo $site_title_tag; ?>>
+                <?php
+                $description = get_bloginfo('description', 'display');
                 if ($description) : ?>
-                    <p class="site-description"><?php echo $description; ?></p>
+                    <p class="site-description"><?php echo esc_html($description); ?></p>
                 <?php endif; ?>
                 <?php echo get_search_form(); ?>
                 <div class="pHeader--icons">
@@ -48,6 +61,11 @@
                 </div>
             </div>
         </header>
-        <nav class="pNav">
-            <?php wp_nav_menu(array('theme_location' => 'puma', 'menu_class' => 'pNav--list', 'container' => 'ul', 'fallback_cb' => 'link_to_menu_editor')); ?>
+        <nav class="pNav" aria-label="<?php esc_attr_e('Primary Menu', 'Puma'); ?>">
+            <?php wp_nav_menu(array(
+                'theme_location' => 'puma',
+                'menu_class'     => 'pNav--list',
+                'container'      => false,
+                'fallback_cb'    => 'puma_link_to_menu_editor',
+            )); ?>
         </nav>

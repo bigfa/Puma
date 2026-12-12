@@ -42,6 +42,17 @@ If you want to show gravatar in link template,add email in the note blank when y
 
 ## Update logs
 
+### 6.1.0
+
+- Security hardening: enforce capability checks, nonce verification, input sanitization, TLS verification for updates, and full output escaping across templates, AJAX handlers, and REST API routes
+- Fix banner background selector (`.pHeader`), archive view tracking selector (`.pTerm--header`), and empty comment placeholder removal (`.pComment--empty`)
+- Rewrite table of contents generator for balanced nesting across all heading levels (`h2`-`h6`)
+- Improve reading time calculation with CJK (Chinese/Japanese/Korean) support
+- Improve AJAX comment submission, error handling, friend icon matching, and keyboard accessibility
+- Remove unused theme settings (`headcode`, `favicon`, `title_sep`, `no_reply_text`, `footer_sns`, `copyright`) and dead code
+- Performance improvements: cache archive page HTML, remove `ORDER BY RAND()` queries, avoid duplicate `the_content` filtering, and move update checks to admin only
+- Fix dark mode styles, mobile figure overflow, WordPress 6.7+ textdomain loading, Gulp build/watch scripts, and update translations
+
 ### 6.0.2
 
 - add comment placeholder

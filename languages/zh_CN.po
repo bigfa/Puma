@@ -2,7 +2,7 @@
 # This file is distributed under the GNU General Public License v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Puma 6.0.0\n"
+"Project-Id-Version: Puma 6.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/theme/Puma\n"
 "POT-Creation-Date: 2025-08-24T12:04:08+00:00\n"
 "PO-Revision-Date: 2025-08-26 11:28+0800\n"
@@ -210,7 +210,7 @@ msgid "Feature Setting"
 msgstr "功能设置"
 
 #: inc/setting.php:213
-msgid "Singluar Setting"
+msgid "Singular Setting"
 msgstr "单页设置"
 
 #: inc/setting.php:218
@@ -394,8 +394,8 @@ msgid "Start heading"
 msgstr "起始标题"
 
 #: inc/setting.php:433
-msgid "Start heading,default h3"
-msgstr "起始标题，默认 h3"
+msgid "Start heading level (2-6), default 3 (h3)"
+msgstr "起始标题层级（2-6），默认 3（h3）"
 
 #: inc/setting.php:414
 msgid "Copy link"
@@ -598,3 +598,45 @@ msgstr "标签模板"
 #. Template Name of the theme
 msgid "Categories"
 msgstr "分类"
+
+msgid "Primary Menu"
+msgstr "主菜单"
+
+msgid "Unauthorized."
+msgstr "无权限执行此操作。"
+
+msgid "Invalid nonce."
+msgstr "安全校验失败，请刷新页面后重试。"
+
+msgid "Failed to save settings."
+msgstr "保存设置失败。"
+
+msgid "Failed to submit comment. Please try again."
+msgstr "评论提交失败，请重试。"
+
+msgid "Failed to copy link."
+msgstr "复制链接失败。"
+
+msgid "You have already liked this post!"
+msgstr "您已经喜欢过这篇文章了！"
+
+msgid "Comments navigation"
+msgstr "评论分页"
+
+msgid "Friend of author."
+msgstr "作者好友"
+
+msgid "Term not found."
+msgstr "分类或标签不存在。"
+
+msgid "Post not found."
+msgstr "文章不存在。"
+
+msgid "Sorry, you are not allowed to update themes for this site."
+msgstr "抱歉，您没有权限更新此站点的主题。"
+
+msgid "Invalid theme version information."
+msgstr "主题版本信息无效。"
+
+msgid "Theme latest version is %1$s, current version is %2$s. Please back up your files before upgrading, as existing theme files will be replaced. <a class=\"thickbox\" href=\"%3$s\">Confirm Upgrade</a>"
+msgstr "主题最新版为 %1$s，当前版本 %2$s。请备份好所有文件，主题升级过程中会删掉原有文件。<a class=\"thickbox\" href=\"%3$s\">确认升级</a>"

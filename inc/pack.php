@@ -1,208 +1,244 @@
 <?php
 
 /**
- * Display theme credit message,you should not edit this.
+ * Display theme credit message.
  *
  * @since Puma 2.1.0
- *
- * @return theme credit message.
  */
-
 function puma_credit_print()
 {
-    $output = 'Just a <a href="https://fatesinger.com" target="_blank">bigfa</a> theme<span class="sep"></span>Blog since ' . puma_get_site_created_year();
+    $output = 'Just a <a href="https://fatesinger.com" target="_blank" rel="noopener noreferrer">bigfa</a> theme<span class="sep"></span>Blog since ' . esc_html(puma_get_site_created_year());
     echo apply_filters('puma_footer', $output);
 }
-
 add_action('puma_credit', 'puma_credit_print');
 
 /**
- * comment page navigation
- *
- * This only display if you have one more pages.
+ * Fallback menu callback linking admins to the menu manager.
  *
  * @since Puma 2.1.0
  *
- * @return comment page navigation
+ * @param array $args wp_nav_menu arguments.
+ * @return string|void
  */
-
-
-function puma_comment_nav()
-{
-    // Are there comments to navigate through?
-    if (get_comment_pages_count() > 1 && get_option('page_comments')) :
-?>
-        <nav class="navigation comment-navigation u-textAlignCenter" role="navigation">
-            <div class="nav-links">
-                <?php
-                if ($prev_link = get_previous_comments_link(__('Prev', 'Puma'))) :
-                    printf('<div class="nav-previous">%s</div>', $prev_link);
-                endif;
-
-                if ($next_link = get_next_comments_link(__('Next', 'Puma'))) :
-                    printf('<div class="nav-next">%s</div>', $next_link);
-                endif;
-                ?>
-            </div>
-        </nav>
-<?php
-    endif;
-}
-
-/**
- * Get all images of a post.
- *
- *
- * @since Puma 2.1.0
- *
- * @return images with html tags.
- */
-
-
-function puma_get_images($contents)
-{
-    $matches = array();
-    $content = '';
-    $r = "#(<img.*?>)#";
-    if (preg_match_all($r, $contents, $matches)) {
-        foreach ($matches[0] as  $title) {
-            $content .= '<div class="puma-image"><div class="puma-image-overlay"></div>' . $title . '</div>';
-        }
-    }
-    return $content;
-}
-
-
-/**
- * Like to menu manager if a menu is not set up.
- *
- * @since Puma 2.1.0
- */
-
-function link_to_menu_editor($args)
+function puma_link_to_menu_editor($args)
 {
     if (!current_user_can('manage_options')) {
         return;
     }
 
-    extract($args);
+    $args = wp_parse_args($args, array(
+        'before'          => '',
+        'after'           => '',
+        'link_before'     => '',
+        'link_after'      => '',
+        'items_wrap'      => '<ul id="%1$s" class="%2$s">%3$s</ul>',
+        'menu_id'         => '',
+        'menu_class'      => '',
+        'container'       => '',
+        'container_class' => '',
+        'container_id'    => '',
+        'echo'            => true,
+    ));
 
-    $link = $link_before . '<a href="' . admin_url('nav-menus.php') . '">' . $before . __('Add a menu', 'Puma') . $after . '</a>' . $link_after;
+    $link = $args['link_before']
+        . '<a href="' . esc_url(admin_url('nav-menus.php')) . '">'
+        . $args['before'] . esc_html__('Add a menu', 'Puma') . $args['after']
+        . '</a>'
+        . $args['link_after'];
 
-    if (FALSE !== stripos($items_wrap, '<ul') or FALSE !== stripos($items_wrap, '<ol')) {
-        $link = "<li>$link</li>";
+    if (false !== stripos($args['items_wrap'], '<ul') || false !== stripos($args['items_wrap'], '<ol')) {
+        $link = '<li>' . $link . '</li>';
     }
 
-    $output = sprintf($items_wrap, $menu_id, $menu_class, $link);
-    if (!empty($container)) {
-        $output  = "<$container class='$container_class' id='$container_id'>$output</$container>";
+    $output = sprintf($args['items_wrap'], esc_attr($args['menu_id']), esc_attr($args['menu_class']), $link);
+    if (!empty($args['container'])) {
+        $container = tag_escape($args['container']);
+        $output    = sprintf(
+            '<%1$s class="%2$s" id="%3$s">%4$s</%1$s>',
+            $container,
+            esc_attr($args['container_class']),
+            esc_attr($args['container_id']),
+            $output
+        );
     }
 
-    if ($echo) {
+    if ($args['echo']) {
         echo $output;
     }
 
     return $output;
 }
 
-
 /**
- * Get taxonomy with posts number
+ * Get taxonomy links with post counts.
  *
  * @since Puma 2.1.0
  *
- * @param term id and term name
- * @return taxonomy list
+ * @param int    $id       Post ID.
+ * @param string $taxonomy Taxonomy name.
+ * @return string|false|WP_Error
  */
-
 function puma_get_the_term_list($id, $taxonomy)
 {
     $terms = get_the_terms($id, $taxonomy);
-    $term_links = "";
-    if (is_wp_error($terms))
+    if (is_wp_error($terms)) {
         return $terms;
-
-    if (empty($terms))
+    }
+    if (empty($terms)) {
         return false;
+    }
 
+    $term_links = '';
     foreach ($terms as $term) {
         $link = get_term_link($term, $taxonomy);
-        if (is_wp_error($link))
+        if (is_wp_error($link)) {
             return $link;
-        $term_links .= '<a href="' . esc_url($link) . '" class="post--keyword" data-title="' . $term->name . '" data-type="' . $taxonomy . '" data-term-id="' . $term->term_id . '">' . $term->name . '<sup>[' . $term->count . ']</sup></a>';
+        }
+        $term_links .= sprintf(
+            '<a href="%s" class="post--keyword" data-title="%s" data-type="%s" data-term-id="%d">%s<sup>[%d]</sup></a>',
+            esc_url($link),
+            esc_attr($term->name),
+            esc_attr($taxonomy),
+            (int) $term->term_id,
+            esc_html($term->name),
+            (int) $term->count
+        );
     }
 
     return $term_links;
 }
 
 /**
- * Get link items by categroy id
+ * Get link items by category ID.
  *
  * @since Puma 2.1.0
  *
- * @param term id
- * @return link item list
+ * @param int|null $id Link category ID.
+ * @return string
  */
-
-function get_the_link_items($id = null)
+function puma_get_the_link_items($id = null)
 {
-    $bookmarks = get_bookmarks('orderby=date&category=' . $id);
-    $output = '';
+    $args = array('orderby' => 'date');
+    if ($id !== null) {
+        $args['category'] = (int) $id;
+    }
+
+    $bookmarks = get_bookmarks($args);
+    $output    = '';
     if (!empty($bookmarks)) {
         $output .= '<div class="pLink--list">';
         foreach ($bookmarks as $bookmark) {
-            $output .=  '<div class="pLink--item"><a href="' . $bookmark->link_url . '" title="' . $bookmark->link_description . '" target="_blank" >' . get_avatar($bookmark->link_notes, 32) . '<strong>' . $bookmark->link_name . '</strong><span class="sitename">' . $bookmark->link_description . '</span></a></div>';
+            $output .= sprintf(
+                '<div class="pLink--item"><a href="%s" title="%s" target="_blank" rel="noopener noreferrer">%s<strong>%s</strong><span class="sitename">%s</span></a></div>',
+                esc_url($bookmark->link_url),
+                esc_attr($bookmark->link_description),
+                get_avatar($bookmark->link_notes, 32),
+                esc_html($bookmark->link_name),
+                esc_html($bookmark->link_description)
+            );
         }
         $output .= '</div>';
     } else {
-        $output =  __('No links', 'Puma');
+        $output = esc_html__('No links', 'Puma');
     }
+
     return $output;
 }
 
 /**
- * Get link items
+ * Get grouped link items for the blogroll page.
  *
  * @since Puma 2.1.0
  *
- * @return link iterms
+ * @return string
  */
-
-function get_link_items()
+function puma_get_link_items()
 {
-    $linkcats = get_terms('link_category');
-    $result = '';
-    if (!empty($linkcats)) {
+    $linkcats = get_terms(array('taxonomy' => 'link_category'));
+    $result   = '';
+    if (!is_wp_error($linkcats) && !empty($linkcats)) {
         foreach ($linkcats as $linkcat) {
-            $result .=  '<h3 class="pLink--title">' . $linkcat->name . '</h3>';
-            if ($linkcat->description) $result .= '<div class="pLink--subtitle">' . $linkcat->description . '</div>';
-            $result .=  get_the_link_items($linkcat->term_id);
+            $result .= '<h3 class="pLink--title">' . esc_html($linkcat->name) . '</h3>';
+            if (!empty($linkcat->description)) {
+                $result .= '<div class="pLink--subtitle">' . esc_html($linkcat->description) . '</div>';
+            }
+            $result .= puma_get_the_link_items($linkcat->term_id);
         }
     } else {
-        $result = get_the_link_items();
+        $result = puma_get_the_link_items();
     }
+
     return $result;
 }
 
 /**
- * Get site created date
+ * Get site creation year safely (even if user ID 1 no longer exists).
  *
  * @since Puma 2.1.4
  *
- * @return site created year
+ * @return string
  */
-
 function puma_get_site_created_year()
 {
+    static $year = null;
+    if ($year !== null) {
+        return $year;
+    }
+
     $admin_created = get_userdata(1);
-    return date('Y', strtotime($admin_created->user_registered));
+    if ($admin_created && !empty($admin_created->user_registered)) {
+        $year = gmdate('Y', strtotime($admin_created->user_registered));
+        return $year;
+    }
+
+    $earliest_users = get_users(array(
+        'orderby' => 'registered',
+        'order'   => 'ASC',
+        'number'  => 1,
+        'fields'  => array('user_registered'),
+    ));
+    if (!empty($earliest_users[0]->user_registered)) {
+        $year = gmdate('Y', strtotime($earliest_users[0]->user_registered));
+        return $year;
+    }
+
+    $year = gmdate('Y');
+    return $year;
 }
 
+/**
+ * Flush cached archive HTML whenever posts or comments change.
+ */
+function puma_flush_archive_cache()
+{
+    delete_transient('puma_post_archive_html');
+}
+add_action('save_post', 'puma_flush_archive_cache');
+add_action('deleted_post', 'puma_flush_archive_cache');
+add_action('trashed_post', 'puma_flush_archive_cache');
+add_action('comment_post', 'puma_flush_archive_cache');
+add_action('wp_set_comment_status', 'puma_flush_archive_cache');
+
+/**
+ * Build a plain-text excerpt without triggering the_content filters.
+ *
+ * @param int|null $post_id Post ID.
+ * @param int      $length  Character width limit.
+ * @return string
+ */
+function puma_get_post_excerpt($post_id = null, $length = 220)
+{
+    $post_id = $post_id ? (int) $post_id : (int) get_the_ID();
+    $content = (string) get_post_field('post_content', $post_id);
+    $plain   = wp_strip_all_tags(strip_shortcodes($content));
+    $plain   = trim((string) preg_replace('/\s+/u', ' ', $plain));
+
+    return mb_strimwidth($plain, 0, (int) $length, '...', 'UTF-8');
+}
 
 function puma_get_post_views($post_id = 0)
 {
-
-    $views_number = (int)get_post_meta($post_id, PUMA_POST_VIEW_KEY, true);
+    $views_number = (int) get_post_meta((int) $post_id, PUMA_POST_VIEW_KEY, true);
 
     /**
      * Filters the returned views for a post.
@@ -213,47 +249,77 @@ function puma_get_post_views($post_id = 0)
 }
 
 /**
- * Get post views
+ * Format post view count text.
  *
  * @since Puma 5.1.0
  *
- * @param post id
- * @return post views
+ * @param string|false $zero Zero views label.
+ * @param string|false $one  Single view label.
+ * @param string|false $more Multiple views label containing %d.
+ * @param int          $post Post ID.
+ * @return string
  */
-
 function puma_get_post_views_text($zero = false, $one = false, $more = false, $post = 0)
 {
     $views = puma_get_post_views($post);
-    if ($views == 0) {
+    if ($views === 0) {
         return $zero ? $zero : __('No views yet', 'Puma');
-    } elseif ($views == 1) {
+    } elseif ($views === 1) {
         return $one ? $one : __('1 view', 'Puma');
-    } else {
-        return $more ? str_replace('%d', $views, $more) : sprintf(__('%d views', 'Puma'), $views);
     }
+
+    return $more ? str_replace('%d', (string) $views, $more) : sprintf(__('%d views', 'Puma'), $views);
 }
 
+/**
+ * Count inline images in post content without re-running the_content filters.
+ *
+ * @param int $post_id Post ID.
+ * @return int
+ */
 function puma_get_post_image_count($post_id)
 {
-    $content = get_post_field('post_content', $post_id);
-    $content = apply_filters('the_content', $content);
-    preg_match_all('/<img.*?(?: |\\t|\\r|\\n)?src=[\'"]?(.+?)[\'"]?(?:(?: |\\t|\\r|\\n)+.*?)?>/sim', $content, $strResult, PREG_PATTERN_ORDER);
-    return count($strResult[1]);
-}
-
-
-function puma_get_post_read_time($post_id)
-{
-    $content = get_post_field('post_content', $post_id);
-    $word_count = str_word_count(strip_tags($content));
-    $reading_time = ceil($word_count / 200); // Average reading speed is 200 wpm
-
-    $image_count = puma_get_post_image_count($post_id);
-    if ($image_count > 0) {
-        $reading_time += ceil($image_count / 10); // Add extra time for images
+    static $cache = array();
+    $post_id = (int) $post_id;
+    if (isset($cache[$post_id])) {
+        return $cache[$post_id];
     }
 
-    return $reading_time;
+    $content          = (string) get_post_field('post_content', $post_id);
+    $cache[$post_id]  = (int) preg_match_all('/<img[^>]+src=[\'"]([^\'"]+)[\'"]/i', $content);
+
+    return $cache[$post_id];
+}
+
+/**
+ * Estimate post reading time in minutes (supports both CJK and Latin scripts).
+ *
+ * @param int $post_id Post ID.
+ * @return int
+ */
+function puma_get_post_read_time($post_id)
+{
+    static $cache = array();
+    $post_id = (int) $post_id;
+    if (isset($cache[$post_id])) {
+        return $cache[$post_id];
+    }
+
+    $content = (string) get_post_field('post_content', $post_id);
+    $plain   = wp_strip_all_tags(strip_shortcodes($content));
+
+    $cjk_count   = (int) preg_match_all('/[\x{4e00}-\x{9fff}\x{3400}-\x{4dbf}\x{3040}-\x{30ff}\x{ac00}-\x{d7af}]/u', $plain);
+    $non_cjk     = (string) preg_replace('/[\x{4e00}-\x{9fff}\x{3400}-\x{4dbf}\x{3040}-\x{30ff}\x{ac00}-\x{d7af}]/u', ' ', $plain);
+    $latin_count = str_word_count($non_cjk);
+
+    $reading_minutes = ($cjk_count / 350) + ($latin_count / 200);
+    $image_count     = puma_get_post_image_count($post_id);
+    if ($image_count > 0) {
+        $reading_minutes += $image_count * 0.2;
+    }
+
+    $cache[$post_id] = max(1, (int) ceil($reading_minutes));
+    return $cache[$post_id];
 }
 
 function puma_get_post_read_time_text($post_id)
@@ -261,7 +327,7 @@ function puma_get_post_read_time_text($post_id)
     $reading_time = puma_get_post_read_time($post_id);
     if ($reading_time <= 1) {
         return __('1 min read', 'Puma');
-    } else {
-        return sprintf(__('%d min read', 'Puma'), $reading_time);
     }
+
+    return sprintf(__('%d min read', 'Puma'), $reading_time);
 }
